@@ -1,3 +1,4 @@
+from app import app
 from core.cles import cles_candidates
 from core.couverture import couverture_minimale
 from core.decomposition import decomposer, synthetiser_3fn
@@ -70,3 +71,35 @@ def test_une_dmv_peut_etre_perdue_avec_jointure_sans_perte():
     fragments = [attr("AB"), attr("AC")]
     assert jointure_sans_perte(relation, fragments, contexte)[0]
     assert dmvs_non_preservees(dmvs, fragments, contexte) == [dmvs[1]]
+
+
+def test_api_analyse_et_fermeture():
+    client = app.test_client()
+    saisie = {"attributs": "A, B, C", "df": "AB -> C\nC -> B", "dmv": ""}
+    reponse = client.post("/api/analyser", json=saisie)
+    assert reponse.status_code == 200
+    resultat = reponse.get_json()
+    assert resultat["cles"]["candidates"] == [["A", "B"], ["A", "C"]]
+    assert resultat["formes"][2]["respectee"]
+    assert not resultat["formes"][3]["respectee"]
+    assert all(plan["jointure"]["sans_perte"] for plan in resultat["decompositions"])
+    assert client.post("/api/fermeture", json={**saisie, "ensemble": "AC"}).get_json()["supercle"]
+    assert client.post("/api/fermeture", json={**saisie, "ensemble": "X"}).status_code == 400
+
+
+def test_api_signale_les_erreurs_par_champ():
+    client = app.test_client()
+    reponse = client.post("/api/analyser", json={"attributs": "A, B", "df": "A -> Z", "dmv": "A -> B"})
+    assert reponse.status_code == 400
+    assert set(reponse.get_json()["erreurs"]) == {"df", "dmv"}
+    assert client.post("/api/analyser", json={"attributs": " "}).status_code == 400
+
+
+def test_api_decomposition_4fn_avec_deux_relations():
+    client = app.test_client()
+    analyse = client.post("/api/analyser", json={"attributs": "A B C", "dmv": "A ->> B"}).get_json()
+    plan = analyse["decompositions"][-1]
+    assert plan["nom"] == "4FN"
+    assert len(plan["relations"]) == 2
+    assert plan["jointure"]["sans_perte"]
+    assert plan["dmv_perdues"] == []
