@@ -75,6 +75,7 @@ def test_une_dmv_peut_etre_perdue_avec_jointure_sans_perte():
 
 def test_api_analyse_et_fermeture():
     client = app.test_client()
+    assert client.get("/").status_code == 200
     saisie = {"attributs": "A, B, C", "df": "AB -> C\nC -> B", "dmv": ""}
     reponse = client.post("/api/analyser", json=saisie)
     assert reponse.status_code == 200

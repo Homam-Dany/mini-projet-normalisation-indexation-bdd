@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Analysez un schéma relationnel étape par étape avec l’Atelier BDD.">
+    <title>Atelier BDD · Normalisation relationnelle</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</head>
+<body>
+    {% set etapes = [
+        ("Schéma", "Préparer le schéma", "Saisissez les attributs et les dépendances de votre relation pour commencer l’analyse."),
+        ("Fermeture", "Calculer une fermeture", "Identifiez les attributs que votre ensemble de départ détermine."),
+        ("Couverture", "Couverture minimale", "Retrouvez les dépendances fonctionnelles équivalentes après réduction."),
+        ("Clés", "Clés de la relation", "Consultez les clés candidates, la clé primaire proposée et les attributs premiers."),
+        ("Formes normales", "Formes normales", "Ouvrez une forme normale pour lire son critère et les dépendances en cause."),
+        ("Décomposition", "Comparer les décompositions", "Choisissez un plan pour examiner ses relations et les résultats de sa vérification.")
+    ] %}
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <div class="atelier">
+        <aside class="rail" aria-label="Parcours de normalisation">
+            <a class="brand" href="{{ url_for('accueil') }}">
+                <span class="brand-mark" aria-hidden="true"></span>
+                <span><strong>Atelier BDD</strong><small>Normalisation relationnelle</small></span>
+            </a>
+            <nav class="rail-nav" aria-label="Étapes de l’analyse">
+                <p class="rail-label">Parcours d’analyse</p>
+                <ol>
+                    {% for nom, titre, description in etapes %}
+                    <li>
+                        <button class="step" type="button" data-etape="{{ loop.index0 }}"
+                                data-titre="{{ titre }}" data-description="{{ description }}"
+                                aria-controls="etape-{{ loop.index0 }}"
+                                {% if loop.first %}aria-current="step"{% else %}disabled{% endif %}>
+                            <span class="step-number" aria-hidden="true">{{ "%02d"|format(loop.index) }}</span>
+                            <span>{{ nom }}</span>
+                        </button>
+                    </li>
+                    {% endfor %}
+                </ol>
+                <p class="rail-hint" id="aide-parcours">Analysez le schéma pour accéder aux résultats.</p>
+            </nav>
+            <div class="mobile-nav" id="navigation-mobile" hidden>
+                <label class="sr-only" for="choisir-etape">Aller à une étape</label>
+                <select id="choisir-etape">
+                    {% for nom, titre, description in etapes %}
+                    <option value="{{ loop.index0 }}">{{ loop.index }}. {{ nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </aside>
+
+        <main class="main" id="contenu" tabindex="-1">
+            <div class="workspace">
+                <header class="page-header">
+                    <div class="page-meta">
+                        <p class="step-position" id="position-etape">Étape 1 sur {{ etapes | length }}</p>
+                        <button class="button button-secondary" type="button" id="copier" hidden>Copier l’analyse</button>
+                    </div>
+                    <h1 id="titre-etape" tabindex="-1">{{ etapes[0][1] }}</h1>
+                    <p class="page-description" id="description-etape">{{ etapes[0][2] }}</p>
+                    <p class="schema-actif" id="schema-actif" hidden></p>
+                    <p class="copy-status" id="copie-statut" role="status"></p>
+                </header>
+
+                <section class="panel" id="etape-0" aria-labelledby="titre-etape">
+                    <div class="panel-head">
+                        <h2>Attributs et dépendances</h2>
+                        <button class="button button-secondary" id="exemple" type="button">Charger un exemple</button>
+                    </div>
+                    <form id="schema-form" novalidate>
+                        <div class="form-body">
+                            <div class="entry-grid">
+                                <div class="field">
+                                    <label for="attributs">Attributs de la relation</label>
+                                    <input id="attributs" name="attributs" placeholder="A, B, C, D, E"
+                                           autocomplete="off" spellcheck="false" required
+                                           aria-describedby="aide-attributs erreur-attributs">
+                                    <p class="hint" id="aide-attributs">Séparez les noms par des virgules.</p>
+                                    <div class="field-error" id="erreur-attributs" role="alert"></div>
+                                </div>
+                                <div class="field">
+                                    <label for="df">Dépendances fonctionnelles <span class="label-note">Facultatif</span></label>
+                                    <textarea id="df" name="df" rows="4" placeholder="AB -> C&#10;C -> B"
+                                              spellcheck="false" aria-describedby="aide-df erreur-df"></textarea>
+                                    <p class="hint" id="aide-df">Une dépendance par ligne. Écrivez <code>∅</code> pour un déterminant vide.</p>
+                                    <div class="field-error" id="erreur-df" role="alert"></div>
+                                </div>
+                            </div>
+                            <details class="disclosure dmv-entry" id="saisie-dmv">
+                                <summary><span>Ajouter des dépendances multivaluées</span><span class="label-note">Facultatif</span></summary>
+                                <div class="disclosure-body field">
+                                    <label for="dmv">Dépendances multivaluées</label>
+                                    <textarea id="dmv" name="dmv" rows="3" placeholder="A ->> B" spellcheck="false"
+                                              aria-describedby="aide-dmv erreur-dmv"></textarea>
+                                    <p class="hint" id="aide-dmv">Une DMV par ligne, avec la flèche <code>-&gt;&gt;</code>.</p>
+                                    <div class="field-error" id="erreur-dmv" role="alert"></div>
+                                </div>
+                            </details>
+                            <p id="statut" class="status" role="status"></p>
+                        </div>
+                        <div class="form-actions">
+                            <button class="button button-text" type="button" id="reinitialiser">Réinitialiser</button>
+                            <button class="button button-primary" type="submit" id="analyser">
+                                Analyser le schéma <span class="arrow arrow-next" aria-hidden="true"></span>
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="panel" id="etape-1" aria-labelledby="titre-etape" hidden>
+                    <form id="fermeture-form" class="panel-body closure-form" novalidate>
+                        <label for="ensemble">Ensemble de départ</label>
+                        <div class="closure-controls">
+                            <input id="ensemble" name="ensemble" placeholder="A, C ou ∅" autocomplete="off"
+                                   spellcheck="false" required aria-describedby="aide-ensemble erreur-ensemble">
+                            <button class="button button-secondary" id="calculer" type="submit">Calculer</button>
+                        </div>
+                        <p class="hint" id="aide-ensemble">Écrivez <code>∅</code> pour l’ensemble vide.</p>
+                        <div class="field-error" id="erreur-ensemble" role="alert"></div>
+                    </form>
+                    <div class="panel-body result-body" id="contenu-fermeture" aria-live="polite"></div>
+                </section>
+
+                <section class="panel panel-body" id="etape-2" aria-labelledby="titre-etape" hidden>
+                    <div id="contenu-couverture"></div>
+                </section>
+
+                <section class="panel panel-body" id="etape-3" aria-labelledby="titre-etape" hidden>
+                    <div id="contenu-cles"></div>
+                </section>
+
+                <section class="panel panel-body" id="etape-4" aria-labelledby="titre-etape" hidden>
+                    <div id="contenu-formes"></div>
+                </section>
+
+                <section class="panel panel-body" id="etape-5" aria-labelledby="titre-etape" hidden>
+                    <div id="resume-decomposition"></div>
+                    <div class="plan-nav" id="choisir-plan" role="group" aria-label="Plan de décomposition"></div>
+                    <div id="contenu-decomposition" aria-live="polite"></div>
+                </section>
+
+                <nav class="bottom-nav" id="navigation-etapes" aria-label="Étape précédente ou suivante" hidden>
+                    <button class="button button-secondary" id="precedent" type="button">
+                        <span class="arrow arrow-back" aria-hidden="true"></span><span id="texte-precedent"></span>
+                    </button>
+                    <button class="button button-primary" id="suivant" type="button">
+                        <span id="texte-suivant"></span><span class="arrow arrow-next" aria-hidden="true"></span>
+                    </button>
+                </nav>
+                <noscript><p class="status">Activez JavaScript pour analyser un schéma.</p></noscript>
+            </div>
+        </main>
+    </div>
+    <script id="donnees-exemple" type="application/json">{{ exemple | tojson }}</script>
+</body>
+</html>

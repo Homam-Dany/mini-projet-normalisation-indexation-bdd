@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, render_template, request
 
 from core.cles import cle_primaire, cles_candidates
 from core.couverture import couverture_minimale
@@ -12,6 +12,16 @@ from core.verification import dfs_non_preservees, dmvs_non_preservees, jointure_
 
 
 app = Flask(__name__)
+EXEMPLE = {
+    "attributs": "A, B, C, D, E",
+    "df": "AB -> C\nC -> B\nA -> D\nD -> E",
+    "dmv": "",
+}
+
+
+@app.get("/")
+def accueil():
+    return render_template("index.html", exemple=EXEMPLE)
 
 
 def lire_requete(avec_ensemble=False):
