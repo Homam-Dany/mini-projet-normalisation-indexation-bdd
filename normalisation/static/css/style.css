@@ -194,6 +194,54 @@ input, textarea {
 }
 
 textarea { resize: vertical; }
+
+.mini-clavier {
+    --clavier-espacement: clamp(2px, 1vw, 5px);
+    display: grid;
+    gap: 5px;
+    margin-top: 9px;
+    padding: 7px;
+    border: 1px solid #dcdcf2;
+    border-radius: 10px;
+    background: #eeeff9;
+}
+
+.clavier-rangee {
+    display: flex;
+    justify-content: center;
+    gap: var(--clavier-espacement);
+}
+
+.clavier-touche {
+    flex: 0 1 calc((100% - 9 * var(--clavier-espacement)) / 10);
+    min-width: 0;
+    min-height: 36px;
+    padding: 0;
+    border: 1px solid #d3d7e8;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 1px 0 #c5cadc;
+    color: #262b51;
+    font: 650 .86rem/1 var(--mono);
+    touch-action: manipulation;
+}
+
+.clavier-commandes .clavier-touche { flex-basis: 16%; font-size: 1rem; }
+.clavier-commandes .clavier-fleche {
+    flex-basis: 37%;
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+}
+.clavier-touche[aria-pressed="true"], .clavier-touche:hover { background: #dedffa; }
+.clavier-touche.clavier-fleche:hover { background: var(--accent-dark); }
+.clavier-touche:active { transform: translateY(1px); box-shadow: none; }
+.clavier-touche:focus-visible { outline-offset: -3px; }
+
+@media (pointer: coarse) {
+    .clavier-touche { min-height: 41px; }
+}
+
 input::placeholder, textarea::placeholder { color: #65748e; opacity: 1; }
 input:focus, textarea:focus { border-color: #7068dc; }
 [aria-invalid="true"] { border-color: #b94f49; }

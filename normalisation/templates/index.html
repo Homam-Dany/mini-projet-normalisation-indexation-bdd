@@ -80,10 +80,33 @@
                                     <p class="hint" id="aide-attributs">Séparez les noms par des virgules.</p>
                                     <div class="field-error" id="erreur-attributs" role="alert"></div>
                                 </div>
-                                <div class="field">
+                                <div class="field" id="saisie-df">
                                     <label for="df">Dépendances fonctionnelles <span class="label-note">Facultatif</span></label>
                                     <textarea id="df" name="df" rows="4" placeholder="AB -> C&#10;C -> B"
-                                              spellcheck="false" aria-describedby="aide-df erreur-df"></textarea>
+                                              spellcheck="false" aria-controls="clavier-df"
+                                              aria-describedby="aide-df erreur-df"></textarea>
+                                    <div class="mini-clavier" id="clavier-df" role="group"
+                                         aria-label="Clavier virtuel des dépendances fonctionnelles" hidden>
+                                        {% for rangee in ("AZERTYUIOP", "QSDFGHJKLM", "WXCVBN") %}
+                                        <div class="clavier-rangee">
+                                            {% for lettre in rangee %}
+                                            <button class="clavier-touche" type="button" data-lettre="{{ lettre }}"
+                                                    tabindex="{{ '0' if lettre == 'A' else '-1' }}">{{ lettre }}</button>
+                                            {% endfor %}
+                                        </div>
+                                        {% endfor %}
+                                        <div class="clavier-rangee clavier-commandes">
+                                            <button class="clavier-touche" type="button" data-action="majuscules" tabindex="-1"
+                                                    aria-label="Majuscules" aria-pressed="true" title="Majuscules">⇧</button>
+                                            <button class="clavier-touche clavier-fleche" type="button" data-action="fleche"
+                                                    tabindex="-1" aria-label="Insérer la flèche de dépendance"
+                                                    title="Insérer la flèche de dépendance">→</button>
+                                            <button class="clavier-touche" type="button" data-action="ligne" tabindex="-1"
+                                                    aria-label="Nouvelle ligne" title="Nouvelle ligne">↵</button>
+                                            <button class="clavier-touche" type="button" data-action="effacer" tabindex="-1"
+                                                    aria-label="Effacer" title="Effacer">⌫</button>
+                                        </div>
+                                    </div>
                                     <p class="hint" id="aide-df">Une dépendance par ligne. Écrivez <code>∅</code> pour un déterminant vide.</p>
                                     <div class="field-error" id="erreur-df" role="alert"></div>
                                 </div>

@@ -336,6 +336,92 @@ for (const nom of champs) {
     });
 }
 
+function activerClavierDf() {
+    const champ = element("df");
+    const zone = element("saisie-df");
+    const clavier = element("clavier-df");
+    const majuscules = clavier.querySelector('[data-action="majuscules"]');
+    const lettres = clavier.querySelectorAll("[data-lettre]");
+    const rangees = [...clavier.querySelectorAll(".clavier-rangee")].map((rangee) => [...rangee.children]);
+    const saisies = {fleche: " -> ", ligne: "\n", effacer: ""};
+    const directions = {ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0]};
+
+    let clicExterieurEnCours = false;
+    const afficher = () => { clavier.hidden = false; };
+    const fermer = () => {
+        clavier.hidden = true;
+        clicExterieurEnCours = false;
+    };
+    champ.addEventListener("focus", afficher);
+    champ.addEventListener("click", afficher);
+    zone.addEventListener("focusout", (evenement) => {
+        const cible = evenement.relatedTarget;
+        if (!clicExterieurEnCours && !zone.contains(cible)) fermer();
+    });
+    zone.addEventListener("keydown", (evenement) => {
+        if (evenement.key !== "Escape" || clavier.hidden) return;
+        evenement.preventDefault();
+        champ.focus({preventScroll: true});
+        fermer();
+    });
+
+    // Garder les boutons du formulaire en place jusqu’à la fin du clic.
+    document.addEventListener("pointerdown", (evenement) => {
+        clicExterieurEnCours = !clavier.hidden && !zone.contains(evenement.target);
+    });
+    document.addEventListener("click", (evenement) => {
+        if (!clavier.hidden && !zone.contains(evenement.target)) fermer();
+        clicExterieurEnCours = false;
+    });
+    document.addEventListener("pointercancel", () => {
+        clicExterieurEnCours = false;
+        if (!zone.contains(document.activeElement)) fermer();
+    });
+    clavier.addEventListener("pointerdown", (evenement) => evenement.preventDefault());
+    clavier.addEventListener("keydown", (evenement) => {
+        const direction = directions[evenement.key];
+        if (!direction) return;
+        const touche = evenement.target;
+        const index = rangees.findIndex((rangee) => rangee.includes(touche));
+        if (index === -1) return;
+        evenement.preventDefault();
+        const [vertical, horizontal] = direction;
+        const colonne = rangees[index].indexOf(touche);
+        const rangee = rangees[index + vertical];
+        if (!rangee) return;
+        const suivante = rangee[Math.min(colonne + horizontal, rangee.length - 1)];
+        if (!suivante || suivante === touche) return;
+        touche.tabIndex = -1;
+        suivante.tabIndex = 0;
+        suivante.focus();
+    });
+    clavier.addEventListener("click", (evenement) => {
+        const touche = evenement.target.closest("button");
+        if (!touche) return;
+        if (evenement.detail > 0) champ.focus({preventScroll: true});
+        const action = touche.dataset.action;
+        if (action === "majuscules") {
+            const actives = majuscules.getAttribute("aria-pressed") !== "true";
+            majuscules.setAttribute("aria-pressed", String(actives));
+            for (const lettre of lettres) {
+                lettre.textContent = actives ? lettre.dataset.lettre : lettre.dataset.lettre.toLowerCase();
+            }
+            return;
+        }
+        const texte = touche.dataset.lettre ? touche.textContent : saisies[action];
+        let debut = champ.selectionStart;
+        const fin = champ.selectionEnd;
+        if (action === "effacer" && debut === fin && debut > 0) {
+            debut -= Array.from(champ.value.slice(0, debut)).at(-1).length;
+        }
+        if (!texte && debut === fin) return;
+        champ.setRangeText(texte, debut, fin, "end");
+        champ.dispatchEvent(new Event("input", {bubbles: true}));
+    });
+}
+
+activerClavierDf();
+
 element("exemple").addEventListener("click", () => {
     invaliderAnalyse();
     afficherErreurs();
