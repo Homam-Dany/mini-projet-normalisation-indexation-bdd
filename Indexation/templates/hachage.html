@@ -1,0 +1,27 @@
+{% extends "composants/simulateur.html" %}
+{% from "composants/interface.html" import aide, nombre, savoir, selection, texte with context %}
+{% set page = 'hachage' %}
+{% set titre_page = 'Table de hachage' %}
+{% set description = 'Une fonction dirige chaque clé vers un bac. Regardez comment les collisions remplissent les blocs et créent des chaînes de dépassement.' %}
+{% set construire = 'Construire la table' %}
+{% set titre_attente = 'Les bacs apparaîtront ici' %}
+{% set texte_attente = 'Construisez la table pour voir la répartition des clés et les éventuels dépassements.' %}
+
+{% block champs %}
+    {{ texte('cles', 'Clés de recherche', '8, 15, 22, 3, 11', 'Entiers ou mots séparés par des virgules.') }}
+    <div class="champs-paire">
+        {{ nombre('bacs', 'Nombre de bacs', 7, 1, 2000, aide('bac', 'Comprendre les bacs')) }}
+        {{ nombre('capacite', 'Enregistrements par bloc', 2, indication='Clés par bloc principal ou de dépassement.') }}
+    </div>
+    {{ selection('mode', 'Fonction de hachage', [('entier', 'Entiers · modulo'), ('texte', 'Chaînes · somme des codes'), ('manuel', 'Bacs imposés')]) }}
+    <details class="options" id="options-hachage">
+        <summary>Options</summary>
+        {{ texte('affectations', 'Bacs imposés par clé', '', 'Pour la fonction « Bacs imposés » : a=1, b=2. Prévoyez aussi les futures clés.') }}
+    </details>
+    {{ savoir('Prévoyez un nombre premier de bacs, supérieur au nombre d’enregistrements prévu.') }}
+{% endblock %}
+{% block autres_operations %}
+    <button class="discret bouton-intervalle" id="intervalle-hachage" type="button">Vérifier la recherche par intervalle</button>
+    <p id="suggestion-arbre" hidden><a href="{{ url_for('arbre.page') }}">Ouvrir le B+-arbre pour chercher un intervalle</a></p>
+{% endblock %}
+

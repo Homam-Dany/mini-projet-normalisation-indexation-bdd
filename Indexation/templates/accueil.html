@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "composants/interface.html" import badge, bloc with context %}
+{% block contenu %}
+<section class="accueil-hero" aria-labelledby="titre-accueil">
+    <div class="presentation-accueil">
+        <h1 id="titre-accueil">Comprendre l’indexation des fichiers de données</h1>
+        <p>Construisez un index et voyez quels blocs sont lus ou écrits quand vous recherchez, insérez ou supprimez une clé.</p>
+        <a class="bouton bouton-accueil" href="{{ url_for('sequentiel.page') }}">Construire un index</a>
+    </div>
+    <figure class="exemple-accueil">
+        <figcaption class="ligne-titre">
+            <span>Recherche de la clé <strong>12</strong></span>
+            {{ badge('2 blocs lus') }}
+        </figcaption>
+        <div class="index-exemple">
+            {{ bloc('I1.1', ['3 → D1', '12 → D2'], 'Index creux', 'plein acces', '12 → D2') }}
+        </div>
+        <div class="chemin-exemple" aria-hidden="true"><span>↓</span></div>
+        <div class="donnees-exemple">
+            {{ bloc('D1', [3, 7, 9], 'Non lu', 'plein') }}
+            {{ bloc('D2', [12, 16, 21], 'Lu', 'plein acces', 12) }}
+        </div>
+    </figure>
+</section>
+
+<section class="choix-accueil" aria-labelledby="titre-choix">
+    <h2 id="titre-choix">Explorer les méthodes d’indexation</h2>
+    <div class="cartes-accueil">
+        {% for route, methode, question, description in [
+            ('sequentiel.page', 'Index séquentiel', 'Construire un index sur un fichier trié', 'Comparez les index dense, creux et multiniveau sur vos clés.'),
+            ('arbre.page', 'B+-arbre', 'Construire et parcourir un arbre', 'Suivez les séparations de nœuds et parcourez un intervalle de clés.'),
+            ('hachage.page', 'Hachage', 'Comprendre les collisions de hachage', 'Répartissez les clés entre les bacs et observez les blocs de dépassement.'),
+            ('couts.page', 'Coûts et conseil', 'Savoir quel index choisir', 'Comparez les accès disque pour une égalité, un intervalle ou une jointure.')
+        ] %}
+        <a class="carte carte-lien" href="{{ url_for(route) }}">
+            <span class="sur-titre">{{ methode }}</span>
+            <h3>{{ question }}</h3>
+            <p>{{ description }}</p>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

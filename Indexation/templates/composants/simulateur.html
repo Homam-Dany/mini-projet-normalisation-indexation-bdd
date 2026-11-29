@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "composants/interface.html" import badge, bloc, erreur, etapes, noeud with context %}
+{% block titre %}{{ titre_page }}{% endblock %}
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/' ~ page ~ '.js') }}"></script>
+{% endblock %}
+{% block contenu %}
+    <header class="introduction">
+        <h1>{{ titre_page }}</h1>
+        <p>{{ description }}</p>
+    </header>
+    <div class="grille-atelier" id="atelier" data-page="{{ page }}" data-api="{{ url_for(page ~ '.api') }}">
+        <section class="carte panneau-donnees" aria-labelledby="titre-donnees">
+            <header class="entete-panneau"><h2 id="titre-donnees">Données</h2></header>
+            <form id="construction" novalidate>
+                {% block champs %}{% endblock %}
+                {{ erreur('erreur-construction') }}
+                <button class="primaire pleine-largeur" type="submit" value="construire">{{ construire }}</button>
+                {% block construction_suite %}{% endblock %}
+                <p id="raison-construction" class="erreur-champ" hidden></p>
+                <div class="actions secondaires">
+                    <button class="secondaire" type="button" id="exemple">Charger un exemple</button>
+                    <button class="discret" type="button" id="reinitialiser">Réinitialiser</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="carte panneau-resultat" aria-labelledby="titre-resultat">
+            <header class="ligne-titre entete-panneau">
+                <h2 id="titre-resultat">Résultat</h2>
+                <span class="resume-structure" id="resume" hidden></span>
+            </header>
+            <div class="resultat-vide" id="attente">
+                <h3>{{ titre_attente }}</h3>
+                <p>{{ texte_attente }}</p>
+            </div>
+            <div id="resultats" hidden>
+                <div class="plateau-structure">
+                    <div id="structure" class="contenu-structure{% if page == 'arbre' %} contenu-arbre{% endif %}"></div>
+                    <div class="legende" aria-label="Légende des blocs">
+                        <span><i class="temoin plein"></i>Plein</span>
+                        <span><i class="temoin"></i>Partiellement rempli</span>
+                        {% if page != 'arbre' %}<span><i class="temoin depassement"></i>Dépassement</span>{% endif %}
+                        <span><i class="temoin acces"></i>Accès récent</span>
+                    </div>
+                </div>
+
+                <section class="operations" aria-labelledby="titre-operations">
+                    <h3 id="titre-operations">Opérations</h3>
+                    <div class="saisie-operation">
+                        <div class="champ">
+                            <label for="cle-operation">Clé à utiliser</label>
+                            <input type="text" id="cle-operation" autocomplete="off" aria-describedby="aide-operation erreur-cle-operation">
+                            <small id="aide-operation" class="aide-champ">Saisissez une clé, puis choisissez une opération.</small>
+                            <small id="erreur-cle-operation" class="erreur-champ" hidden></small>
+                        </div>
+                        <div class="actions" id="actions-cles">
+                            <button class="primaire" type="button" data-action="rechercher" disabled>Rechercher</button>
+                            <button class="secondaire" type="button" data-action="inserer" disabled>Insérer</button>
+                            <button class="secondaire" type="button" data-action="supprimer" disabled>Supprimer</button>
+                        </div>
+                    </div>
+                    {% block autres_operations %}{% endblock %}
+                    {{ erreur('erreur-operation') }}
+                </section>
+                {{ etapes() }}
+                {% block resultat_suite %}{% endblock %}
+            </div>
+            <p class="lecteur-seul" id="annonce" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="carte historique" aria-labelledby="titre-historique">
+            <header class="entete-panneau"><h2 id="titre-historique">Historique</h2></header>
+            <p id="historique-vide" class="texte-secondaire">Les opérations apparaîtront ici.</p>
+            <ol id="historique" class="operations-passees"></ol>
+        </section>
+        {% block carte_suite %}{% endblock %}
+    </div>
+    <template id="modele-bloc">{{ bloc() }}</template>
+    <template id="modele-badge">{{ badge() }}</template>
+    {% if page == 'arbre' %}<template id="modele-noeud">{{ noeud() }}</template>{% endif %}
+{% endblock %}

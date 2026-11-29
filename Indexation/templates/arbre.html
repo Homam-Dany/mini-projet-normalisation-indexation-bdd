@@ -1,0 +1,56 @@
+{% extends "composants/simulateur.html" %}
+{% from "composants/interface.html" import aide, erreur, nombre, texte with context %}
+{% set page = 'arbre' %}
+{% set titre_page = 'B+-arbre' %}
+{% set description = 'Observez comment les clés se répartissent entre les nœuds et comment les feuilles restent liées. Recherchez une clé ou parcourez un intervalle.' %}
+{% set construire = 'Construire l’arbre' %}
+{% set titre_attente = 'L’arbre apparaîtra ici' %}
+{% set texte_attente = 'Construisez l’arbre pour voir la racine, les séparateurs et le chaînage des feuilles.' %}
+
+{% block champs %}
+    {{ texte('cles', 'Clés dans l’ordre d’insertion', '24, 123, 3, 12, 32, 1, 2, 5', 'Entiers ou mots séparés par des virgules.') }}
+    {{ nombre('ordre', 'Maximum de clés par nœud', 3, 2, 8, aide('ordre', 'Comprendre l’ordre du B+-arbre')) }}
+{% endblock %}
+{% block construction_suite %}
+    <button class="secondaire pleine-largeur masse" type="submit" value="masse">Charger les clés en masse</button>
+{% endblock %}
+
+{% block autres_operations %}
+    <details class="options" id="options-intervalle">
+        <summary>Rechercher par intervalle</summary>
+        <form id="intervalle" novalidate>
+            <div class="champs-paire">
+                <div class="champ">
+                    <label for="bas">Borne basse</label>
+                    <input id="bas" name="bas" value="3" aria-describedby="erreur-intervalle">
+                    <label class="case-a-cocher"><input type="checkbox" name="bas_inclus"> Inclure la borne basse</label>
+                </div>
+                <div class="champ">
+                    <label for="haut">Borne haute</label>
+                    <input id="haut" name="haut" value="24" aria-describedby="erreur-intervalle">
+                    <label class="case-a-cocher"><input type="checkbox" name="haut_inclus" checked> Inclure la borne haute</label>
+                </div>
+            </div>
+            {{ erreur('erreur-intervalle') }}
+            <button class="secondaire" type="submit">Rechercher l’intervalle</button>
+        </form>
+    </details>
+{% endblock %}
+
+{% block carte_suite %}
+    <section class="carte projection" aria-labelledby="titre-projection">
+        <h2 id="titre-projection">Capacité et hauteur</h2>
+        <p class="texte-secondaire">Estimez la hauteur d’un arbre à un {{ aide('fanout', 'fanout moyen') }} donné.</p>
+        <form id="projection" novalidate>
+            <div class="champs-trois">
+                {{ nombre('ordre-projection', 'Ordre de projection', 200, 2, indication='Le calcul utilise ordre moins un.') }}
+                {{ nombre('taux', 'Remplissage (%)', 67, 1, 100) }}
+                {{ nombre('n', 'Enregistrements', 2352637, 0) }}
+            </div>
+            {{ erreur('erreur-projection') }}
+            <button class="primaire" type="submit">Calculer la hauteur</button>
+        </form>
+        <div id="projection-resultat" class="projection-resultat" aria-live="polite" hidden></div>
+    </section>
+{% endblock %}
+

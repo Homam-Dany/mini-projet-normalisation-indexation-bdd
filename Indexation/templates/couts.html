@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "composants/interface.html" import aide, badge, erreur, nombre, selection, tableau_couts with context %}
+{% block titre %}Coûts et conseil{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/couts.js') }}"></script>{% endblock %}
+{% block contenu %}
+    <header class="introduction">
+        <h1>Coûts et conseil</h1>
+        <p>Estimez le nombre de blocs lus selon le type de requête et l’organisation du fichier.</p>
+    </header>
+    <div class="grille-atelier">
+        <section class="carte panneau-donnees" aria-labelledby="titre-donnees">
+            <header class="entete-panneau"><h2 id="titre-donnees">Données</h2></header>
+            <form id="parametres" data-api="{{ url_for('couts.api') }}" novalidate>
+                {{ selection('requete', 'Type de requête', [('egalite', 'Égalité (x = valeur)'), ('intervalle', 'Intervalle'), ('jointure', 'Jointure')]) }}
+                {{ selection('contexte', 'Organisation du fichier', [('trie', 'Trié sur la clé recherchée'), ('secondaire', 'Trié sur un autre attribut'), ('memoire', 'Relation temporaire en mémoire')]) }}
+                <div class="champs-paire">
+                    {{ nombre('n', 'Enregistrements', 10000, 0, indication='Nombre d’enregistrements de T2 en jointure.') }}
+                    {{ nombre('donnees', 'Enregistrements par bloc', 50) }}
+                    {{ nombre('entrees', 'Entrées par bloc d’index', 100) }}
+                    {{ nombre('ordre', 'Clés par nœud du B+-arbre', 100, 2, indication=aide('ordre', 'Comprendre l’ordre')) }}
+                </div>
+                {{ nombre('bacs', 'Nombre de bacs', 257) }}
+                <div id="parametre-jointure" hidden>
+                    {{ nombre('externe', 'Recherches effectuées par T1', 20, 0, indication='Chaque recherche porte sur T2, le fichier décrit ci-dessus.') }}
+                </div>
+                {{ erreur('erreur-couts') }}
+                <p id="raison-couts" class="erreur-champ" hidden></p>
+                <button class="primaire pleine-largeur" type="submit">Comparer les coûts</button>
+                <div class="actions secondaires">
+                    <button class="secondaire" type="button" id="exemple-couts">Charger un exemple</button>
+                    <button class="discret" type="button" id="reset-couts">Réinitialiser</button>
+                </div>
+            </form>
+        </section>
+        <section class="carte panneau-resultat" aria-labelledby="titre-resultat">
+            <header class="entete-panneau"><h2 id="titre-resultat">Résultat</h2></header>
+            <div id="attente-couts" class="resultat-vide">
+                <h3>Les estimations apparaîtront ici</h3>
+                <p>Comparez les coûts pour voir quelle méthode lit le moins de blocs avec vos paramètres.</p>
+            </div>
+            <div id="resultat-couts" hidden>
+                <div class="message message-info conseil">
+                    <strong>Conseil</strong>
+                    <p id="conseil-couts"></p>
+                </div>
+                <p id="note-couts" class="texte-secondaire"></p>
+                {{ tableau_couts() }}
+            </div>
+            <p id="annonce-couts" class="lecteur-seul" aria-live="polite"></p>
+        </section>
+    </div>
+    <template id="modele-badge">{{ badge() }}</template>
+{% endblock %}

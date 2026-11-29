@@ -1,0 +1,118 @@
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.conteneur {
+    width: min(100% - var(--e48), var(--largeur-page));
+    margin-inline: auto;
+}
+
+.entete, .pied { background: var(--surface); }
+.entete {
+    border-top: var(--trait) solid var(--accent);
+    border-bottom: var(--filet) solid var(--bordure);
+}
+.pied { border-top: var(--filet) solid var(--bordure); margin-top: auto; }
+.barre {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e24);
+}
+.marque {
+    color: var(--accent-survol);
+    font-weight: var(--fort);
+    text-decoration: none;
+    white-space: nowrap;
+}
+nav { display: flex; align-items: stretch; gap: var(--e4); }
+nav a {
+    display: flex;
+    align-items: center;
+    min-height: calc(var(--e48) + var(--e12));
+    padding: var(--e8) var(--e12);
+    border-top: var(--trait) solid transparent;
+    border-bottom: var(--trait) solid transparent;
+    color: var(--secondaire);
+    text-decoration: none;
+    white-space: nowrap;
+    font-size: var(--f14);
+}
+nav a:hover { background: var(--fond); }
+nav a[aria-current="page"] {
+    background: var(--accent-pale);
+    border-bottom-color: var(--accent);
+    color: var(--accent-survol);
+    font-weight: var(--fort);
+}
+.pied .barre { padding-block: var(--e16); font-size: var(--f14); color: var(--secondaire); }
+.evitement {
+    position: absolute;
+    z-index: 3;
+    inset: var(--e8) auto auto var(--e8);
+    transform: translateY(-200%);
+    padding: var(--e8) var(--e16);
+    background: var(--surface);
+}
+.evitement:focus { transform: none; }
+.contenu { padding-block: var(--e48); }
+.introduction {
+    display: grid;
+    justify-items: start;
+    gap: var(--e8);
+    margin-bottom: var(--e32);
+    padding-inline-start: var(--e16);
+    border-inline-start: var(--trait) solid var(--accent);
+}
+.introduction p { color: var(--secondaire); }
+.grille-atelier {
+    display: grid;
+    grid-template-columns: minmax(0, var(--largeur-panneau)) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--e24);
+}
+.panneau-donnees { position: sticky; top: var(--e16); }
+.historique, .projection { grid-column: 2; }
+.accueil-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--e48);
+    padding: var(--e48);
+    margin-bottom: var(--e48);
+    color: var(--surface);
+    background: var(--accent-survol);
+    border-radius: var(--rayon-carte);
+}
+.presentation-accueil h1 { max-width: 24ch; }
+.presentation-accueil p { max-width: 46ch; margin-block: var(--e16) var(--e24); color: var(--accent-pale); }
+.presentation-accueil a:focus-visible { outline-color: var(--surface); }
+.choix-accueil h2 { margin-bottom: var(--e16); }
+.cartes-accueil { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e16); }
+
+@media (max-width: 1024px) {
+    .grille-atelier { grid-template-columns: minmax(0, var(--largeur-panneau-compact)) minmax(0, 1fr); }
+    .barre { gap: var(--e16); }
+    nav { gap: 0; }
+    nav a { padding-inline: var(--e8); }
+    .panneau-donnees { position: static; }
+    .accueil-hero { gap: var(--e24); padding: var(--e32); }
+    .cartes-accueil { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+    .conteneur { width: calc(100% - var(--e32)); }
+    .contenu { padding-block: var(--e24) var(--e32); }
+    .entete .barre { flex-direction: column; align-items: stretch; gap: 0; }
+    .marque { padding-top: var(--e12); align-self: start; }
+    nav { flex-wrap: wrap; margin-inline: calc(0px - var(--e8)); }
+    nav a { min-height: var(--controle); }
+    .introduction { margin-bottom: var(--e24); }
+    .grille-atelier, .accueil-hero, .cartes-accueil { grid-template-columns: minmax(0, 1fr); }
+    .grille-atelier { gap: var(--e16); }
+    .historique, .projection { grid-column: auto; }
+    .accueil-hero { margin-bottom: var(--e32); padding: var(--e24); }
+    .pied .barre { flex-wrap: wrap; gap: var(--e8) var(--e16); }
+}

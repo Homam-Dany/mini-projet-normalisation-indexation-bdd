@@ -1,0 +1,102 @@
+@font-face {
+    font-family: Inter;
+    src: url("../fonts/InterVariable.woff2") format("woff2");
+    font-weight: 400 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    color-scheme: light;
+    --fond: #F7F9FC;
+    --surface: #FFFFFF;
+    --bordure: #DFE5EE;
+    --texte: #1F2937;
+    --secondaire: #5B6677;
+    --accent: #3B6FD4;
+    --accent-survol: #2F5BB3;
+    --accent-pale: #EAF0FC;
+    --succes-fond: #E5F4EA;
+    --succes-texte: #1F6B3A;
+    --avertissement-fond: #FFF3DF;
+    --avertissement-texte: #8A5A00;
+    --erreur-fond: #FBE9E9;
+    --erreur-texte: #A13A3A;
+    --police: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --f13: .8125rem;
+    --f14: .875rem;
+    --f16: 1rem;
+    --f20: 1.25rem;
+    --f24: 1.5rem;
+    --f32: 2rem;
+    --normal: 400;
+    --moyen: 500;
+    --fort: 600;
+    --interligne: 1.55;
+    --intertitre: 1.25;
+    --approche-titre: -.035em;
+    --e4: .25rem;
+    --e8: .5rem;
+    --e12: .75rem;
+    --e16: 1rem;
+    --e24: 1.5rem;
+    --e32: 2rem;
+    --e48: 3rem;
+    --rayon-carte: .5rem;
+    --rayon-controle: .375rem;
+    --ombre-1: 0 1px 2px rgb(31 41 55 / .04);
+    --ombre-2: 0 8px 24px rgb(31 41 55 / .07);
+    --filet: 1px;
+    --trait: 2px;
+    --duree-acces: 175ms;
+    --controle: 2.5rem;
+    --largeur-page: 75rem;
+    --largeur-texte: 70ch;
+    --largeur-panneau: 21rem;
+    --largeur-panneau-compact: 18.5rem;
+    --largeur-noeud: 11rem;
+    --largeur-noeud-large: 22rem;
+    --largeur-case: 3.5rem;
+    --largeur-case-index: 6rem;
+    --hauteur-vide: 16rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none; }
+html { scroll-padding-top: var(--e24); }
+
+body {
+    margin: 0;
+    background: var(--fond);
+    color: var(--texte);
+    font: var(--normal) var(--f16) / var(--interligne) var(--police);
+}
+
+h1, h2, h3, h4, p, figure, ol, dl, dd { margin: 0; }
+h1, h2, h3, h4 { font-weight: var(--fort); line-height: var(--intertitre); }
+h1 { font-size: var(--f32); letter-spacing: var(--approche-titre); text-wrap: balance; }
+h2 { font-size: var(--f24); }
+h3 { font-size: var(--f20); }
+h4 { font-size: var(--f16); }
+p { max-width: var(--largeur-texte); overflow-wrap: anywhere; }
+strong, b { font-weight: var(--fort); }
+
+a {
+    color: var(--accent-survol);
+    text-underline-offset: var(--e4);
+    text-decoration-thickness: var(--filet);
+}
+
+a:hover { color: var(--accent-survol); text-decoration-thickness: var(--trait); }
+input, button, textarea, select { font: inherit; }
+:focus-visible { outline: var(--trait) solid var(--accent); outline-offset: var(--trait); }
+
+.lecteur-seul {
+    position: absolute;
+    width: var(--filet);
+    height: var(--filet);
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

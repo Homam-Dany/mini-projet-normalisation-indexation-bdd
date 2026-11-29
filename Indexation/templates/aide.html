@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block titre %}Aide{% endblock %}
+{% block contenu %}
+<header class="introduction">
+    <h1>Aide et glossaire</h1>
+    <p>Les termes employés dans l’atelier, avec un exemple pour chacun.</p>
+</header>
+<div class="glossaire">
+    <dl>
+        <div class="carte terme">
+            <dt id="bloc">Bloc et accès disque</dt>
+            <dd>Le disque transfère un bloc entier à chaque lecture ou écriture. Par exemple, pour lire la clé 12 dans le bloc D2, on lit tout D2.</dd>
+        </div>
+        <div class="carte terme">
+            <dt id="cle">Clé de recherche</dt>
+            <dd>Valeur utilisée pour retrouver un enregistrement. Par exemple, la clé 12 peut désigner l’enregistrement que l’on veut lire.</dd>
+        </div>
+        <div class="carte terme">
+            <dt id="dense">Index dense</dt>
+            <dd>Il contient une entrée pour chaque clé. Si D2 contient 12 et 16, les deux entrées pointent vers D2.</dd>
+        </div>
+        <div class="carte terme">
+            <dt id="creux">Index creux</dt>
+            <dd>Il retient la première clé de chaque bloc d’un fichier trié. Si D2 commence à 12 et D3 à 21, une recherche de 16 mène à D2.</dd>
+        </div>
+        <div class="carte terme">
+            <dt id="multiniveau">Index multiniveau</dt>
+            <dd>Les premiers repères des blocs d’index forment un niveau supérieur. On répète l’opération jusqu’à ce que le dernier niveau tienne dans un bloc.</dd>
+        </div>
+        <div class="carte terme">
+            <dt id="secondaire">Index primaire et secondaire</dt>
+            <dd>Un index primaire porte sur l’attribut qui détermine l’ordre du fichier. Si le fichier est trié par numéro et que l’on cherche par nom, l’index des noms est secondaire et doit être dense.</dd>
+        </div>
+        <div class="carte terme">
+            <dt id="ordre">Ordre et nœud du B+-arbre</dt>
+            <dd>Dans le simulateur, l’ordre n est le nombre maximal de clés par nœud. Avec n = 3, un nœud interne plein possède quatre pointeurs vers ses enfants.</dd>
+        </div>
+        <div class="carte terme">
+            <dt id="feuille">Feuille et séparateur</dt>
+            <dd>Les feuilles contiennent les clés et se suivent dans l’ordre. Un séparateur de valeur 24 dirige les clés inférieures à 24 à gauche et les autres à droite.</dd>
+        </div>
+        <div class="carte terme">
+            <dt id="chargement">Chargement en masse</dt>
+            <dd>On trie les clés puis on remplit les feuilles de gauche à droite. Avec trois places par feuille, les clés 1, 2, 3 remplissent directement la première feuille.</dd>
+        </div>
+        <div class="carte terme">
+            <dt id="fanout">Fanout, hauteur et profondeur</dt>
+            <dd>Le fanout est le nombre de pointeurs vers les enfants d’un nœud. Avec un fanout moyen de 133, le modèle de projection donne 133³ enregistrements à la profondeur 3.</dd>
+        </div>
+        <div class="carte terme">
+            <dt id="bac">Bac de hachage</dt>
+            <dd>Un bac regroupe les clés auxquelles la fonction de hachage attribue le même numéro. Avec sept bacs, 8 modulo 7 donne le bac 1.</dd>
+        </div>
+        <div class="carte terme">
+            <dt id="collision">Collision</dt>
+            <dd>Deux clés différentes aboutissent au même bac. Avec sept bacs, 8 et 15 aboutissent tous deux au bac 1.</dd>
+        </div>
+        <div class="carte terme">
+            <dt id="depassement">Bloc de dépassement</dt>
+            <dd>Bloc supplémentaire relié à un bloc plein. Si le bac 1 contient déjà 8 et 15 dans un bloc de deux places, la clé 22 peut occuper un bloc de dépassement.</dd>
+        </div>
+        <div class="carte terme">
+            <dt id="jointure">Jointure</dt>
+            <dd>Une jointure rapproche les enregistrements de deux relations qui partagent une valeur. Dans le comparateur, chaque recherche de T1 lit les blocs de T2 avec la méthode choisie.</dd>
+        </div>
+    </dl>
+</div>
+{% endblock %}

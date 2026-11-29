@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titre %}Accueil{% endblock %} · Atelier d’indexation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mise-en-page.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/composants.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/structures.css') }}">
+    {% block scripts %}{% endblock %}
+</head>
+<body>
+    <a href="#contenu" class="evitement">Aller au contenu</a>
+    <header class="entete">
+        <div class="conteneur barre">
+            <a class="marque" href="{{ url_for('accueil.page') }}">Atelier d’indexation</a>
+            <nav aria-label="Navigation principale">
+                {% for route, libelle in [
+                    ('accueil.page', 'Accueil'), ('sequentiel.page', 'Index séquentiel'),
+                    ('arbre.page', 'B+-arbre'), ('hachage.page', 'Hachage'),
+                    ('couts.page', 'Coûts et conseil'), ('accueil.aide', 'Aide')
+                ] %}
+                    <a href="{{ url_for(route) }}"{% if request.endpoint == route %} aria-current="page"{% endif %}>{{ libelle }}</a>
+                {% endfor %}
+            </nav>
+        </div>
+    </header>
+    <main id="contenu" class="conteneur contenu" tabindex="-1">
+        {% block contenu %}{% endblock %}
+    </main>
+    <footer class="pied">
+        <div class="conteneur barre">
+            <span>Indexation de fichiers de données</span>
+            <a href="{{ url_for('accueil.aide') }}">Consulter le glossaire</a>
+        </div>
+    </footer>
+</body>
+</html>
+

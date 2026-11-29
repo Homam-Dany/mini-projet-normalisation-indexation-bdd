@@ -1,0 +1,91 @@
+{% macro aide(ancre, texte) -%}
+    <a href="{{ url_for('accueil.aide') }}#{{ ancre }}">{{ texte }}</a>
+{%- endmacro %}
+
+{% macro nombre(id, libelle, valeur, minimum=1, maximum=9007199254740991, indication='') %}
+    <div class="champ">
+        <label for="{{ id }}">{{ libelle }}</label>
+        <input id="{{ id }}" name="{{ id }}" type="text" inputmode="numeric" value="{{ valeur }}"
+               data-min="{{ minimum }}" data-max="{{ maximum }}" aria-describedby="{{ id }}-aide {{ id }}-erreur">
+        <small id="{{ id }}-aide" class="aide-champ">{{ indication }}</small>
+        <small id="{{ id }}-erreur" class="erreur-champ" data-erreur="{{ id }}" hidden></small>
+    </div>
+{% endmacro %}
+
+{% macro selection(id, libelle, choix, indication='') %}
+    <div class="champ">
+        <label for="{{ id }}">{{ libelle }}</label>
+        <select id="{{ id }}" name="{{ id }}" aria-describedby="{{ id }}-aide {{ id }}-erreur">
+            {% for valeur, texte in choix %}<option value="{{ valeur }}">{{ texte }}</option>{% endfor %}
+        </select>
+        <small id="{{ id }}-aide" class="aide-champ">{{ indication }}</small>
+        <small id="{{ id }}-erreur" class="erreur-champ" data-erreur="{{ id }}" hidden></small>
+    </div>
+{% endmacro %}
+
+{% macro texte(id, libelle, valeur, indication, lignes=3) %}
+    <div class="champ">
+        <label for="{{ id }}">{{ libelle }}</label>
+        <textarea id="{{ id }}" name="{{ id }}" rows="{{ lignes }}" spellcheck="false"
+                  aria-describedby="{{ id }}-aide {{ id }}-erreur">{{ valeur }}</textarea>
+        <small id="{{ id }}-aide" class="aide-champ">{{ indication }}</small>
+        <small id="{{ id }}-erreur" class="erreur-champ" data-erreur="{{ id }}" hidden></small>
+    </div>
+{% endmacro %}
+
+{% macro badge(texte='', ton='info') %}
+    <span class="badge badge-{{ ton }}">{{ texte }}</span>
+{% endmacro %}
+
+{% macro erreur(id) %}
+    <p id="{{ id }}" class="message message-erreur" role="alert" hidden></p>
+{% endmacro %}
+
+{% macro savoir(texte='') %}
+    <div class="message message-info">
+        <strong>À savoir</strong>
+        <p>{{ texte }}</p>
+    </div>
+{% endmacro %}
+
+{% macro bloc(id='', cles=(), annotation='', etat='', cle_active=none) %}
+    <div class="bloc{% if etat %} {{ etat }}{% endif %}">
+        <div class="bloc-entete"><span class="adresse">{{ id }}</span><span class="annotation">{{ annotation }}</span></div>
+        <div class="cases">
+            {% for cle in cles %}<span class="case{% if cle == cle_active %} inseree{% endif %}">{{ cle }}</span>{% endfor %}
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro noeud() %}
+    <div class="bloc noeud" role="listitem">
+        <div class="bloc-entete"><span class="adresse"></span><span class="annotation"></span></div>
+        <div class="cases"></div>
+    </div>
+{% endmacro %}
+
+{% macro etapes() %}
+    <section class="journal" id="journal" hidden aria-labelledby="titre-journal">
+        <div class="ligne-titre">
+            <h3 id="titre-journal">Ce qui s’est passé</h3>
+            <div id="cas"></div>
+        </div>
+        <dl class="compteurs">
+            <div><dt>Blocs lus</dt><dd id="lus">0</dd></div>
+            <div><dt>Blocs écrits</dt><dd id="ecrits">0</dd></div>
+        </dl>
+        <p id="chemin" class="chemin-operation" hidden></p>
+        <p id="valeurs-intervalle" hidden></p>
+        <p id="comparaison-chargement" class="comparaison-chargement" hidden></p>
+        <ol class="etapes" id="etapes" tabindex="0" aria-label="Étapes de l’opération"></ol>
+    </section>
+{% endmacro %}
+
+{% macro tableau_couts() %}
+    <div class="defilement tableau-zone" tabindex="0" role="region" aria-label="Tableau des coûts">
+        <table>
+            <thead><tr><th scope="col">Méthode</th><th scope="col" class="chiffre">Blocs lus</th><th scope="col" class="chiffre">Gain</th></tr></thead>
+            <tbody id="lignes-couts"></tbody>
+        </table>
+    </div>
+{% endmacro %}

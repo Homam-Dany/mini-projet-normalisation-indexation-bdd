@@ -1,0 +1,33 @@
+{% extends "composants/simulateur.html" %}
+{% from "composants/interface.html" import aide, nombre, savoir, selection, texte with context %}
+{% set page = 'sequentiel' %}
+{% set titre_page = 'Index séquentiel' %}
+{% set description = 'Répartissez vos clés en blocs, puis construisez un index dense, creux ou à plusieurs niveaux. Suivez le chemin de chaque recherche.' %}
+{% set construire = 'Construire l’index' %}
+{% set titre_attente = 'Les blocs apparaîtront ici' %}
+{% set texte_attente = 'Construisez l’index pour voir les blocs de données et les repères qui permettent de les retrouver.' %}
+
+{% block champs %}
+    {{ texte('cles', 'Clés de recherche', '18, 3, 9, 12, 28, 21, 34, 42, 50', 'Entiers ou mots séparés par des virgules.') }}
+    <div class="champs-paire">
+        {{ nombre('capacite', 'Enregistrements par bloc', 3, indication=aide('bloc', 'Capacité d’un bloc de données')) }}
+        {{ nombre('capacite_index', 'Entrées par bloc d’index', 2, indication='Clé et adresse par entrée.') }}
+    </div>
+    {{ selection('organisation', 'Organisation du fichier', [('primaire', 'Trié sur la clé (primaire)'), ('secondaire', 'Trié sur un autre attribut (secondaire)')]) }}
+    {{ selection('mode', 'Type d’index', [('creux', 'Creux'), ('dense', 'Dense'), ('multi', 'Creux multiniveau')], aide('creux', 'Comprendre les types d’index')) }}
+    <div id="regle-secondaire" hidden>
+        {{ savoir('Les clés ne sont pas triées dans le fichier secondaire. Choisissez un index dense pour retrouver chaque clé.') }}
+    </div>
+    <details class="options">
+        <summary>Options</summary>
+        {{ selection('strategie', 'Si le bloc et ses voisins sont pleins', [('bloc', 'Créer un nouveau bloc'), ('depassement', 'Utiliser un bloc de dépassement')], aide('depassement', 'Comprendre le dépassement')) }}
+    </details>
+{% endblock %}
+
+{% block resultat_suite %}
+    <details id="avant" class="options comparaison-avant" hidden>
+        <summary>Voir les blocs avant l’opération</summary>
+        <div id="structure-avant"></div>
+    </details>
+{% endblock %}
+
