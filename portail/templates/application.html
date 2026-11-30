@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block titre %}{{ nom }} | {{ nom_portail }}{% endblock %}
+{% block classe_page %}page-application{% endblock %}
+
+{% block ressources %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/coque.css') }}">
+<script src="{{ url_for('static', filename='js/coque.js') }}" defer></script>
+{% endblock %}
+
+{% block lien_externe %}
+<a class="lien-externe" href="{{ adresse }}" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir {{ nom }} dans un nouvel onglet">Ouvrir dans un onglet</a>
+{% endblock %}
+
+{% block contenu %}
+<main id="contenu" class="coque" tabindex="-1" data-disponibilite="{{ url_for('disponibilite', identifiant=identifiant) }}">
+    <h1 class="lecteur-seul">{{ nom }}</h1>
+    <div id="etat" class="etat" tabindex="-1">
+        <p id="chargement" hidden>Chargement de l’application {{ nom }}…</p>
+        <p id="indisponible" hidden>L’application {{ nom }} ne répond pas. Lancez-la avec <code>python lancer.py</code>.</p>
+        <noscript><p>Utilisez « Ouvrir dans un onglet » pour accéder à {{ nom }}.</p></noscript>
+    </div>
+    <p id="annonce" class="lecteur-seul" role="status"></p>
+    <template id="cadre-application">
+        <iframe src="{{ adresse }}" title="Atelier de {{ nom }}"></iframe>
+    </template>
+</main>
+{% endblock %}
+
+{% block pied %}{% endblock %}

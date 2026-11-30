@@ -1,0 +1,83 @@
+.page-application {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.page-application .barre { min-height: 3.5rem; }
+
+.page-application .navigation a {
+    position: relative;
+}
+
+.navigation [aria-current="page"] {
+    font-weight: 600;
+}
+
+.navigation [aria-current="page"]::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    background: var(--accent);
+    content: "";
+}
+
+.lien-externe {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: var(--libelle);
+    font-weight: 500;
+}
+
+.coque {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    min-height: 0;
+}
+
+.coque iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: var(--fond);
+}
+
+.etat {
+    place-self: center;
+    width: min(calc(100% - 2 * var(--gouttiere)), 34rem);
+    padding: var(--e24);
+    border: 1px solid var(--bordure);
+    border-radius: var(--rayon);
+    background: var(--surface);
+    box-shadow: var(--ombre);
+    text-align: center;
+}
+
+.etat p { margin-inline: auto; }
+.etat code { white-space: nowrap; }
+
+@media (max-width: 45rem) {
+    .page-application .barre {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding-top: 0;
+    }
+
+    .page-application .navigation {
+        grid-row: 2;
+        grid-column: 1 / -1;
+        column-gap: var(--e16);
+    }
+
+    .lien-externe {
+        max-width: 15ch;
+        line-height: 1.25;
+    }
+}

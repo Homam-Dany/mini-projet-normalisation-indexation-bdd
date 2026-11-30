@@ -1,0 +1,31 @@
+{% set nom_portail = "Atelier de bases de données" -%}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titre %}{{ nom_portail }}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    {% block ressources %}{% endblock %}
+</head>
+<body class="{% block classe_page %}{% endblock %}">
+    <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+    <header class="entete">
+        <div class="conteneur barre">
+            <a class="marque" href="{{ url_for('accueil') }}">{{ nom_portail }}</a>
+            <nav class="navigation" aria-label="Navigation principale">
+                {% if identifiant %}<a href="{{ url_for('accueil') }}">Accueil</a>{% endif %}
+                <a href="{{ url_for('application', identifiant='normalisation') }}"{% if identifiant == 'normalisation' %} aria-current="page"{% endif %}>Normalisation</a>
+                <a href="{{ url_for('application', identifiant='indexation') }}"{% if identifiant == 'indexation' %} aria-current="page"{% endif %}>Indexation</a>
+            </nav>
+            {% block lien_externe %}{% endblock %}
+        </div>
+    </header>
+    {% block contenu %}{% endblock %}
+    {% block pied %}
+    <footer class="pied">
+        <div class="conteneur">{{ nom_portail }}</div>
+    </footer>
+    {% endblock %}
+</body>
+</html>

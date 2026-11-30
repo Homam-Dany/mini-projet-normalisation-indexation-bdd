@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block ressources %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/accueil.css') }}">
+{% endblock %}
+
+{% macro carte(identifiant, titre, description, points, action) %}
+<article class="carte">
+    {{ caller() }}
+    <div class="carte-contenu">
+        <h2>{{ titre }}</h2>
+        <p>{{ description }}</p>
+        <ul>
+            {% for point in points %}<li>{{ point }}</li>{% endfor %}
+        </ul>
+        <a class="bouton" href="{{ url_for('application', identifiant=identifiant) }}">{{ action }}</a>
+    </div>
+</article>
+{% endmacro %}
+
+{% block contenu %}
+<main id="contenu" class="conteneur accueil" tabindex="-1">
+    <div class="introduction">
+        <h1>Normaliser et indexer<br class="coupure-titre"> une base de données</h1>
+        <p>Décomposez un schéma relationnel ou construisez un index. Chaque atelier vous guide pas à pas.</p>
+    </div>
+
+    <div class="ateliers">
+        {% call carte("normalisation", "Normalisation",
+            "Saisissez un schéma et ses dépendances pour trouver ses clés, vérifier ses formes normales et le décomposer.",
+            ["Trouver les clés candidates", "Vérifier les formes normales", "Décomposer en relations"],
+            "Commencer la normalisation") %}
+        <figure class="apercu decomposition">
+            <figcaption class="lecteur-seul">La table Inscriptions est décomposée en deux tables. La salle est enregistrée une seule fois par cours.</figcaption>
+            <table class="tableau">
+                <caption>Inscriptions</caption>
+                <thead><tr><th scope="col">Élève</th><th scope="col">Cours</th><th scope="col">Salle</th></tr></thead>
+                <tbody>
+                    <tr><td>Lina</td><td>SQL</td><td>B12</td></tr>
+                    <tr><td>Yanis</td><td>SQL</td><td>B12</td></tr>
+                </tbody>
+            </table>
+            <div class="liaison-tables" aria-hidden="true"><span></span></div>
+            <div class="tables-resultat">
+                <table class="tableau">
+                    <caption>Inscriptions</caption>
+                    <thead><tr><th scope="col">Élève</th><th scope="col">Cours</th></tr></thead>
+                    <tbody>
+                        <tr><td>Lina</td><td>SQL</td></tr>
+                        <tr><td>Yanis</td><td>SQL</td></tr>
+                    </tbody>
+                </table>
+                <table class="tableau">
+                    <caption>Cours</caption>
+                    <thead><tr><th scope="col">Cours</th><th scope="col">Salle</th></tr></thead>
+                    <tbody><tr><td>SQL</td><td>B12</td></tr></tbody>
+                </table>
+            </div>
+        </figure>
+        {% endcall %}
+
+        {% call carte("indexation", "Indexation",
+            "Construisez un index sur un fichier de données, recherchez des clés et comparez le coût des accès aux blocs.",
+            ["Construire un index séquentiel", "Explorer un B+-arbre et le hachage", "Comparer les accès aux blocs"],
+            "Commencer l’indexation") %}
+        <figure class="apercu arbre">
+            <figcaption class="lecteur-seul">Dans ce B+-arbre, la racine sépare les clés inférieures à 24 des clés supérieures ou égales à 24. Les deux feuilles se suivent dans l’ordre.</figcaption>
+            <div class="arbre-noeuds" aria-hidden="true">
+                <div class="arbre-racine">
+                    <span class="arbre-libelle">Racine</span>
+                    <span class="noeud noeud-racine">24</span>
+                </div>
+                <span class="liaison-arbre"></span>
+                <div class="arbre-feuilles">
+                    <span class="noeud noeud-feuille"><span>8</span><span>16</span></span>
+                    <span class="liaison-feuilles"></span>
+                    <span class="noeud noeud-feuille"><span>24</span><span>32</span></span>
+                </div>
+                <span class="arbre-libelle">Feuilles</span>
+            </div>
+        </figure>
+        {% endcall %}
+    </div>
+
+    <section class="fonctionnement" aria-labelledby="titre-fonctionnement">
+        <h2 id="titre-fonctionnement">Comment ça marche</h2>
+        <ol class="etapes">
+            <li>
+                <h3>Choisissez un thème</h3>
+                <p>Normalisez un schéma ou indexez un fichier.</p>
+            </li>
+            <li>
+                <h3>Saisissez vos données</h3>
+                <p>Utilisez votre jeu de données ou chargez un exemple.</p>
+            </li>
+            <li>
+                <h3>Suivez les explications</h3>
+                <p>Parcourez les résultats étape par étape.</p>
+            </li>
+        </ol>
+    </section>
+</main>
+{% endblock %}
